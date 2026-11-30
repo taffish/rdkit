@@ -81,8 +81,8 @@ RUN --network=none set -eux; \
     cp /build/objects/CMakeCache.txt /opt/rdkit/share/doc/rdkit/; \
     cp /tmp/rdkit-packaging/sources.json /opt/rdkit/share/doc/rdkit/; \
     cp /tmp/rdkit-packaging/prepare-sources.py /opt/rdkit/share/testdata/; \
-    printf '%s\n' 'upstream_version=2026.09.2' 'upstream_tag=Release_2026_09_2' \
-      'upstream_commit=f86b7dc9b31e2531200bbd1f54589bcbd968bb05' \
+    printf '%s\n' 'upstream_version=2026.09.3' 'upstream_tag=Release_2026_09_3' \
+      'upstream_commit=2b54009e0b381fa12447402412dd0701d16f8138' \
       'runtime_source=official-source-cmake-boost-python' \
       'upstream_algorithm_patch=none' "target_arch=$TARGETARCH" \
       > /opt/rdkit/share/doc/rdkit/source.txt; \
@@ -122,7 +122,7 @@ RUN --network=none set -eux; \
     chmod 0755 /opt/rdkit/bin/rdkit-runtime-info /opt/rdkit/share/testdata/rdkit-smoke.py; \
     python /opt/rdkit/share/testdata/conda-licenses.py verify; \
     python /opt/rdkit/share/testdata/prepare-sources.py verify /opt/rdkit/share/licenses/rdkit/source; \
-    python -c 'import sys, rdkit; from rdkit.Chem import inchi, rdCoordGen, rdFreeSASA, rdSynthonSpaceSearch; from rdkit.Avalon import pyAvalonTools; assert sys.version_info[:3] == (3,12,13); assert rdkit.__version__ == "2026.09.2"; print(rdkit.__version__)'; \
+    python -c 'import sys, rdkit; from rdkit.Chem import inchi, rdCoordGen, rdFreeSASA, rdSynthonSpaceSearch; from rdkit.Avalon import pyAvalonTools; assert sys.version_info[:3] == (3,12,13); assert rdkit.__version__ == "2026.09.3"; print(rdkit.__version__)'; \
     : > /tmp/rdkit-ldd.txt; \
     ldd /opt/rdkit/bin/python >> /tmp/rdkit-ldd.txt 2>&1; \
     find /opt/rdkit/lib -maxdepth 1 -type f -name 'libRDKit*.so*' \

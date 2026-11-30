@@ -5,11 +5,11 @@
 Package identity:
 
 - name / command / kind: `rdkit` / `taf-rdkit` / `tool`
-- version: `2026.09.2-r1`; Python `3.12.13`
-- image: `ghcr.io/taffish/rdkit:2026.09.2-r1`
+- version: `2026.09.3-r1`; Python `3.12.13`
+- image: `ghcr.io/taffish/rdkit:2026.09.3-r1`
 - native platforms: `linux/amd64`, `linux/arm64`
-- upstream: [Release_2026_09_2](https://github.com/rdkit/rdkit/releases/tag/Release_2026_09_2),
-  commit `f86b7dc9b31e2531200bbd1f54589bcbd968bb05`
+- upstream: [Release_2026_09_3](https://github.com/rdkit/rdkit/releases/tag/Release_2026_09_3),
+  commit `2b54009e0b381fa12447402412dd0701d16f8138`
 - packaging license: Apache-2.0; upstream license: BSD-3-Clause
 
 ## What This App Packages
@@ -20,7 +20,7 @@ replacement analysis interface. The default command remains `python`.
 
 Both native platforms compile the same official, unmodified RDKit source.
 The source archive SHA256 is
-`42650cd497f4cb8273c935d75f4b48db6da7b9ddad16a0cb2a46271f509c9760`.
+`3c7c113ccd3e9196f7914d895839e23a3c937da1228b9e0c1c4b50558fe17d75`.
 Conda supplies dependencies only; an older RDKit binary is not overlaid.
 
 [Source manifest](docker/sources.json) fixes all 13 fetched inputs: RDKit,
@@ -48,10 +48,10 @@ a script or a successful import probe is not proof of all its functionality.
 This app does not supply a GUI, notebook, PostgreSQL cartridge/server, C++ SDK,
 alternate-language distribution or every optional Contrib dependency.
 
-TAFFISH does not change RDKit algorithms or defaults. The 2026.09.2 release
-adds batch property calculation and bit-vector bindings, and fixes parsing,
-depiction and Synthon-search behavior; review upstream release notes before
-comparing scientific outputs across versions. ETKDGv4 remains an opt-in beta
+TAFFISH does not change RDKit algorithms or defaults. The 2026.09.3 release
+adds C++-backed descriptor bindings, iterable stereoisomer enumeration and
+FreeSASA resolution options, and fixes parsing, depiction and search behavior.
+Review upstream release notes before comparing scientific outputs across versions. ETKDGv4 remains an opt-in beta
 API, not a new default. This package uses the standard Boost.Python bindings,
 not the separate experimental nanobind build.
 
@@ -74,7 +74,7 @@ not the separate experimental nanobind build.
 ## Usage
 
 After this release is published and indexed, install with
-`taf install rdkit 2026.09.2-r1`. Commands below use the installed `taf-rdkit` alias.
+`taf install rdkit 2026.09.3-r1`. Commands below use the installed `taf-rdkit` alias.
 
 Save as `analysis.py` in the working directory:
 
@@ -111,7 +111,8 @@ For PDF, add after creating the PNG (MolToFile itself accepts PNG/SVG, not PDF):
 ```python
 from reportlab.pdfgen import canvas
 report = canvas.Canvas("molecule.pdf")
-report.drawImage("molecule.png", 40, 500, width=420, height=260)
+report.drawImage("molecule.png", 40, 500, width=420, height=260,
+                 preserveAspectRatio=True)
 report.save()
 ```
 
@@ -166,7 +167,7 @@ fingerprint matrices can exhaust RAM/storage; no scientific thresholds are impos
 
 ### Read-only Synthon binary libraries
 
-Upstream 2026.09.2 opens `.spc` files with `O_RDWR` in its Linux memory-mapped
+Upstream 2026.09.3 opens `.spc` files with `O_RDWR` in its Linux memory-mapped
 reader, even though the mapping is read-only. Direct `ReadDBFile()` on a read-only
 bind or a non-writable shared file is therefore unsupported. This is a file-access
 limitation, not an algorithm change, and TAFFISH does not patch it. Keep the master
@@ -198,12 +199,17 @@ master, remove the `:ro` bind, or add write permissions for other users.
 | Core data, fonts, feature definitions | Fixed package contents | Bundled read-only under RDBASE |
 | SA `fpscores.pkl.gz` | Small fixed upstream model | Bundled; scorer discovers sibling file |
 | NP `publicnp.model.gz` | Small fixed upstream model | Bundled; `readNPModel()` uses sibling file |
+| Default MacroMol monomers | Fixed 70-definition upstream JSON | Bundled under RDBASE/Data and embedded in the upstream C++ library; no download |
 | Compound/Synthon libraries, trained project models | User inputs, user-controlled license/identity | Explicit paths and three-backend read-only bind above |
 | PostgreSQL and remote-service integrations | Separate server/distribution/credentials | Unsupported here; purpose-built environment |
 
 SA SHA256: `10dcef9340c873e7b987924461b0af5365eb8dd96be607203debe8ddf80c1e73`.
 NP SHA256: `34db5b02d762e05a0243e640aee24202a5303b7ec810ced7ff929a233e082ab6`.
-Both are bound to the verified source archive and tested offline. Upstream code/notices
+Both are bound to the verified source archive and tested offline.
+`Data/DefaultMonomers.json` has SHA256
+`753d57a9cb7e6c958c7eff34868e84ca8b3f957440d042c08872bdbff457ce17`.
+The new global MacroMol template API is C++-only in this release, not an added
+Python command; this app retains its runtime library/data but does not ship a C++ SDK. Upstream code/notices
 remain in their Contrib directories; see the SA 2009 J. Cheminformatics and NP
 2008 JCIM references in their READMEs.
 
@@ -248,13 +254,10 @@ RDKit source, external source inputs, Python and Boost versions are fixed;
 other Conda dependencies and APT packages use live repositories. Each image
 records the solved Conda environment and actual CMake configuration. Later builds are not claimed byte-identical.
 
-The locally validated 2026.09.2-r1 candidate is 722,208,929 bytes (688.75 MiB)
-on amd64 and 680,199,334 bytes (648.69 MiB) on arm64, measured with Docker image
-inspect. The ARM64 `/opt/rdkit` runtime occupies about 581 MiB, including 411 MiB
-of libraries/Python packages and 94 MiB of upstream RDKit data/Contrib. Runtime
-dependencies and original data/notices are retained; source/build caches, headers
-and static libraries are not shipped. These are local-candidate measurements,
-not a claim about a future rebuilt public image.
+Measured uncompressed image sizes (`docker image inspect`) are 724,019,990 bytes
+(690.5 MiB) for amd64 and 682,045,742 bytes (650.4 MiB) for ARM64. These are not
+registry transfer sizes. Native-platform/backend verification and image identities
+are recorded in `release.md`; previous-release results are not reused.
 
 ## Troubleshooting
 
@@ -277,7 +280,9 @@ parsing, SMARTS, descriptors, Morgan/Avalon fingerprints, reactions,
 standardization, conformers/UFF/FreeSASA, InChI, SDF/pandas/CSV, SVG/PNG/PDF,
 SA/NP scores, RDKit fingerprint `ignoreAtoms`, and tiny Synthon shape database
 build/reload/search, plus opt-in ETKDGv4, noncanonical atom-map retention and
-2026.09.2 bit-vector bindings, batch property calculation and SMARTS bond ring counts.
+bit-vector bindings, batch property calculation and SMARTS bond ring counts.
+Current-release checks also exercise C++-backed EState/fragment/QED descriptors,
+invalid QED weight rejection, stereoisomer iteration and the new FreeSASA options.
 Fresh scratch is owned by each command; existing output
 directories are not overwritten.
 

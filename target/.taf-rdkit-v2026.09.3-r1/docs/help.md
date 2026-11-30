@@ -1,4 +1,4 @@
-rdkit 2026.09.2-r1
+rdkit 2026.09.3-r1
 
 Purpose:
   Run Python scripts for molecular structures, descriptors, fingerprints,

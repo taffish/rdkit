@@ -1,0 +1,6 @@
+{
+  "artifact": "taf-rdkit-v2026.09.3-r1",
+  "schema": "taffish.build/v1",
+  "source_sha256": "5a2f75b499dda619e4958bdf57cd2d3d53f884b3bec4db6185c65269a9aace54",
+  "wrapper_sha256": "7dbf6a8ae3d49a6706c4a02e7d32b7918d5e2a9561547cbd4e135290e78c744f"
+}

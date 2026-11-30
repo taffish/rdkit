@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "upstream_commit": "f86b7dc9b31e2531200bbd1f54589bcbd968bb05",
+  "upstream_commit": "2b54009e0b381fa12447402412dd0701d16f8138",
   "sources": [
     {
       "name": "rdkit",
-      "url": "https://github.com/rdkit/rdkit/archive/refs/tags/Release_2026_09_2.tar.gz",
-      "sha256": "42650cd497f4cb8273c935d75f4b48db6da7b9ddad16a0cb2a46271f509c9760",
+      "url": "https://github.com/rdkit/rdkit/archive/refs/tags/Release_2026_09_3.tar.gz",
+      "sha256": "3c7c113ccd3e9196f7914d895839e23a3c937da1228b9e0c1c4b50558fe17d75",
       "destination": "rdkit",
       "format": "tar"
     },

@@ -3,6 +3,7 @@ import os
 import pathlib
 import hashlib
 import io
+import json
 import math
 import subprocess
 import sys
@@ -30,7 +31,7 @@ def main(output_dir):
     outdir = pathlib.Path(output_dir)
     # A caller-owned output is never overwritten, even when it is a symlink.
     outdir.mkdir(parents=True, exist_ok=False)
-    require(rdkit.__version__ == "2026.09.2", "wrong RDKit runtime")
+    require(rdkit.__version__ == "2026.09.3", "wrong RDKit runtime")
     print("stage=conda-notices", flush=True)
     subprocess.run([sys.executable, "/opt/rdkit/share/testdata/conda-licenses.py", "verify"],
                    check=True)
@@ -81,6 +82,40 @@ def main(output_dir):
     require(ring_query is not None and
             len(Chem.MolFromSmiles('c1ccc2ccccc2c1').GetSubstructMatches(ring_query)) == 1,
             "2026.09.2 SMARTS bond ring-count matching failed")
+
+    # The 2026.09.3 C++ descriptor and iterator bindings are exercised at runtime,
+    # not during image construction. These are tiny integration checks.
+    print("stage=2026.09.3-bindings", flush=True)
+    estate = rdMolDescriptors.CalcEStateIndices(aspirin)
+    require(len(estate) == aspirin.GetNumAtoms() and all(map(math.isfinite, estate)),
+            "ported EState descriptor failed")
+    require(math.isclose(rdMolDescriptors.CalcMaxEStateIndex(aspirin), max(estate)),
+            "ported EState maximum is inconsistent")
+    names = rdMolDescriptors.GetFragmentDescriptorNames()
+    require(len(names) == 85 and rdMolDescriptors.CalcFragmentDescriptor(aspirin, 'fr_benzene') == 1,
+            "ported fragment descriptors failed")
+    qed_props = rdMolDescriptors.CalcQEDProperties(aspirin)
+    require(len(qed_props) == 8 and 0 < rdMolDescriptors.CalcQED(aspirin) < 1,
+            "ported QED calculation failed")
+    require(math.isclose(rdMolDescriptors.CalcQED(aspirin),
+                         rdMolDescriptors.CalcQED(aspirin, qedProperties=qed_props)),
+            "QED explicit properties disagree")
+    try:
+        rdMolDescriptors.CalcQED(aspirin, weights=[1.0])
+    except ValueError:
+        pass
+    else:
+        raise RuntimeError("invalid QED weights accepted")
+    from rdkit.Chem import rdEnumerateStereoisomers
+    stereoisomers = {Chem.MolToSmiles(mol) for mol in
+                    rdEnumerateStereoisomers.StereoisomerEnumerator(
+                        Chem.MolFromSmiles('CC(F)=CC(Cl)C'))}
+    require(len(stereoisomers) == 4, "C++ stereoisomer iterator failed")
+    sasa_options = rdFreeSASA.SASAOpts()
+    sasa_options.shrakeRupleyNumPoints = 120
+    sasa_options.leeRichardsNumSlices = 24
+    require(sasa_options.shrakeRupleyNumPoints == 120 and
+            sasa_options.leeRichardsNumSlices == 24, "FreeSASA options are unavailable")
 
     # Retain the earlier ignoreAtoms regression alongside current-release checks.
     path_generator = rdFingerprintGenerator.GetRDKitFPGenerator(
@@ -163,6 +198,13 @@ def main(output_dir):
     require(pdf_path.read_bytes().startswith(b"%PDF-"), "ReportLab PDF output failed")
 
     print("stage=bundled-models", flush=True)
+    monomers = pathlib.Path("/opt/rdkit/share/RDKit/Data/DefaultMonomers.json")
+    require(hashlib.sha256(monomers.read_bytes()).hexdigest() ==
+            "753d57a9cb7e6c958c7eff34868e84ca8b3f957440d042c08872bdbff457ce17",
+            "bundled monomer definitions changed")
+    require(len(json.loads(monomers.read_text())) == 70, "monomer inventory incomplete")
+    require(bool(list(pathlib.Path('/opt/rdkit/lib').glob('libRDKitMacroMolTemplateLibrary.so*'))),
+            "MacroMol runtime library missing")
     contrib = pathlib.Path(os.environ.get("RDBASE", "/opt/rdkit/share/RDKit")) / "Contrib" / "SA_Score"
     require((contrib / "sascorer.py").is_file(), "SA_Score Contrib files are missing")
     require(hashlib.sha256((contrib / "fpscores.pkl.gz").read_bytes()).hexdigest()
@@ -215,7 +257,7 @@ def main(output_dir):
     params.similarityCutoff = 0.1
     params.maxHits = 4
     hits = reloaded.ShapeSearch(query, params).GetHitMolecules()
-    require(bool(hits), "2026.09.2 tiny synthon shape search returned no hits")
+    require(bool(hits), "tiny synthon shape search returned no hits")
 
     summary = outdir / "summary.tsv"
     summary.write_text(
