@@ -8,6 +8,19 @@ Use RDKit in Python to read molecular structures, calculate descriptors and draw
 
 **[Installation](#installation) · [Data and Databases](#data-and-databases) · [Quick Start](#quick-start) · [Usage](#usage) · [Inputs and Outputs](#inputs-and-outputs) · [Technical Details](#technical-details) · [Citation](#license-and-citation)**
 
+## What's Included
+
+**Python 3.12.13** includes RDKit 2026.09.3. Run your own script with `python` or `python3` and load `from rdkit import Chem`. Use `rdkit-runtime-info` to inspect the environment.
+
+| Purpose | Packages and versions |
+| --- | --- |
+| Core and tables | `rdkit 2026.09.3` · `numpy 2.5.5` · `pandas 3.1.1` |
+| Headless graphics | `matplotlib 3.11.2` · `pillow 13.0.0` · `reportlab 5.1.2` · `pycairo 1.29.2` |
+
+The SA and NP scoring models are included and read-only. Other Contrib scripts may need separate programs or packages. This release has no desktop interface.
+
+**Other Python distributions** — `charset-normalizer 3.5.3` (amd64) · `charset-normalizer 3.5.1` (arm64), `contourpy 1.4.0`, `cycler 0.12.1`, `fonttools 4.69.1`, `freetype-py 2.3.0`, `kiwisolver 1.5.1`, `packaging 26.4`, `pip 26.2.2`, `pyparsing 3.3.3`, `python-dateutil 4.0.0`, `rlPyCairo 0.4.0`, `setuptools-scm 10.3.4`, `SQLAlchemy 2.1.9`, `tomli 2.5.0`, `typing_extensions 4.16.0`, `tzdata 2026.6`, `unicodedata2 18.0.0`, `vcs-versioning 2.6.0`, `wheel 0.48.0`.
+
 ## Installation
 
 New to TAFFISH? [Install TAFFISH](https://github.com/taffish/taffish-docs/blob/main/en/quick-start.en.md#install-taffish) and prepare a supported container backend first.
